@@ -170,6 +170,12 @@ export interface AgentCall {
   error_message?: string | null;
 
   /**
+   * The metadata the call was started with, when the session was created with one.
+   * The key is omitted when the call stored no metadata.
+   */
+  metadata?: unknown | null;
+
+  /**
    * The start time of the agent call.
    */
   start_time?: string | null;
