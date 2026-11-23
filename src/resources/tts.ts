@@ -514,6 +514,13 @@ export namespace TTSSSEEvent {
      * The context ID echoed back from the request, if one was provided.
      */
     context_id?: string | null;
+
+    /**
+     * An opaque continuation token. This field is optional even when requested. Pass
+     * it as `history` in the next SSE request to carry forward the available speech
+     * history.
+     */
+    history?: string;
   }
 
   /**
@@ -946,7 +953,8 @@ export interface TTSGenerateSSEParams {
   add_timestamps?: boolean | null;
 
   /**
-   * Optional context ID for this request.
+   * A request identifier echoed in SSE events. To carry speech history across SSE
+   * requests, use `history`.
    */
   context_id?: string | null;
 
@@ -959,6 +967,19 @@ export interface TTSGenerateSSEParams {
    * for a guide on this option.
    */
   generation_config?: GenerationConfig;
+
+  /**
+   * The opaque `history` token from a previous SSE `done` event for the same model
+   * and voice. Supplying a token also requests a new one. If the token is invalid,
+   * expired, or bound to a different model or voice, generation starts without prior
+   * history.
+   */
+  history?: string | null;
+
+  /**
+   * Request a continuation token in the final `done` event.
+   */
+  include_history?: boolean;
 
   /**
    * The transcript's language. A request may set `language` or `locale`, never both.

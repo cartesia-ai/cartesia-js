@@ -73,6 +73,8 @@ describe('resource tts', () => {
         speed: 0,
         volume: 0,
       },
+      history: 'history',
+      include_history: true,
       language: 'en',
       locale: 'locale',
       normalization: 'normalization',
