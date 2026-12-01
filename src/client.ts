@@ -951,9 +951,6 @@ Cartesia.TTS = TTS;
 Cartesia.Watermark = Watermark;
 Cartesia.Voices = Voices;
 
-// backcompat for main client name:
-export const CartesiaClient = Cartesia;
-
 export declare namespace Cartesia {
   export type RequestOptions = Opts.RequestOptions;
 

@@ -1,3 +1,17 @@
+# Migrating to v6.0
+
+v6.0 removes `CartesiaClient` and the v2 compatibility wrappers. Use `Cartesia`.
+
+```typescript
+import Cartesia from '@cartesia/cartesia-js';
+
+const client = new Cartesia({ apiKey: 'your-api-key' });
+```
+
+`Cartesia` takes a string `apiKey` and `baseURL`. The compat options `baseUrl`, `environment`, `fetcher`, and an `apiKey` function are gone. Call `tts.generate` instead of `tts.bytes`. Request and response fields are snake_case (`model_id`, `output_format`, `created_at`).
+
+---
+
 # Migrating from Cartesia JS SDK v3.x to v4.x
 
 v4.0 defaults `Cartesia-Version` to `2026-08-14`. Method names are unchanged (`tts.generate`, `tts.generateSSE`, `tts.websocket`).
@@ -50,21 +64,9 @@ For WebSocket support, also install the `ws` peer dependency:
 npm install ws
 ```
 
-## Quick Start: Drop-in Upgrade
+## Quick Start
 
-If you want to upgrade with minimal code changes, import `CartesiaClient` instead of the default export. It accepts the same camelCase parameters as the v2.x SDK:
-
-```typescript
-// v2.x
-import { CartesiaClient } from '@cartesia/cartesia-js';
-
-// v3.x — same import, same API
-import { CartesiaClient } from '@cartesia/cartesia-js';
-
-const client = new CartesiaClient({ apiKey: 'your-api-key' });
-```
-
-For the new snake_case API with full TypeScript types, use the `Cartesia` class:
+`CartesiaClient` was removed in 6.0. Use `Cartesia`:
 
 ```typescript
 import Cartesia from '@cartesia/cartesia-js';
@@ -74,7 +76,7 @@ const client = new Cartesia({ apiKey: 'your-api-key' });
 
 ## TTS Bytes (Batch Generation)
 
-For backwards compatibility, `client.tts.bytes()` is included on the `CartesiaClient` class. The new `Cartesia` class uses `.tts.generate()` instead.
+`tts.bytes()` was removed with `CartesiaClient` in 6.0. `Cartesia` uses `.tts.generate()`.
 
 ```typescript
 // v2.x
@@ -233,10 +235,6 @@ console.log(voices[0].createdAt); // camelCase
 for await (const voice of client.voices.list()) {
   console.log(voice.created_at); // snake_case
 }
-
-// v3.x (CartesiaClient backcompat) — returns full array, camelCase
-const voices = await client.voices.list();
-console.log(voices[0].createdAt); // camelCase, same as v2.x
 ```
 
 ### Cloning Voices
@@ -269,9 +267,7 @@ const voice = await client.voices.clone({
 
 ## Response and Request Field Names
 
-The `CartesiaClient` class uses camelCase, as it did in v2.x.
-
-Moving forward, the `Cartesia` class returns snake_case fields matching the HTTP and Websockets APIs. This is to minimize confusion when comparing SDK code with the API reference.
+v2 returned camelCase. `Cartesia` returns snake_case, matching the HTTP and WebSocket APIs.
 
 | CartesiaClient (camelCase) | Cartesia (snake_case)    |
 | -------------------------- | ------------------------ |
