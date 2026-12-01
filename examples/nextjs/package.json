@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@cartesia/cartesia-js": "file:../..",
-    "next": "16.x",
+    "next": "16.4.5",
     "react": "19.x",
     "react-dom": "19.x"
   },
