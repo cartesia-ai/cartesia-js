@@ -1,5 +1,22 @@
 # Changelog
 
+## [6.0.0](https://github.com/cartesia-ai/cartesia-js/compare/v5.2.0...v6.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove the v2 CartesiaClient backcompat ([#35](https://github.com/cartesia-ai/cartesia-js/issues/35))
+
+### Features
+
+* remove the v2 CartesiaClient backcompat ([#35](https://github.com/cartesia-ai/cartesia-js/issues/35)) ([8d87c0e](https://github.com/cartesia-ai/cartesia-js/commit/8d87c0e263d84e3693a132665bc0fbfabbdce053))
+* **tts:** add SSE history fields to the OpenAPI spec ([30346be](https://github.com/cartesia-ai/cartesia-js/commit/30346bef8d353c7e0239df49e7ceddddf7ad9b13))
+
+
+### Documentation
+
+* **openapi:** document List Agents pagination and agent call metadata ([e3b92bd](https://github.com/cartesia-ai/cartesia-js/commit/e3b92bdbb6c63e89f5a236375648e269df10ed32))
+
 ## [5.2.0](https://github.com/cartesia-ai/cartesia-js/compare/v5.1.0...v5.2.0) (2026-11-20)
 
 
