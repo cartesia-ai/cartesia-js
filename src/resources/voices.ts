@@ -183,7 +183,8 @@ export type VoicesCursorIDPage = CursorIDPage<Voice>;
 export interface Accent {
   /**
    * Catalog accent id from GET /accents (for example `southern-us` or `parisian`).
-   * Display names are rejected on this API version.
+   * Display names are rejected on this API version. The SDK lists the accents it was
+   * generated with; newer ids from GET /accents are accepted too.
    */
   id: VoiceAccent;
 
@@ -249,7 +250,8 @@ export type AttachVoiceAccent =
   | 'russian'
   | 'southern-us'
   | 'stockholm'
-  | 'telangana';
+  | 'telangana'
+  | (string & {});
 
 export type Gender = 'male' | 'female';
 
@@ -415,7 +417,8 @@ export interface Voice {
 
   /**
    * Catalog accent id from GET /accents (for example `southern-us` or `parisian`).
-   * Display names are rejected on this API version.
+   * Display names are rejected on this API version. The SDK lists the accents it was
+   * generated with; newer ids from GET /accents are accepted too.
    */
   accent?: VoiceAccent | null;
 
@@ -442,7 +445,8 @@ export interface Voice {
 
 /**
  * Catalog accent id from GET /accents (for example `southern-us` or `parisian`).
- * Display names are rejected on this API version.
+ * Display names are rejected on this API version. The SDK lists the accents it was
+ * generated with; newer ids from GET /accents are accepted too.
  */
 export type VoiceAccent =
   | 'abruzzo-italian'
@@ -523,7 +527,8 @@ export type VoiceAccent =
   | 'telangana'
   | 'urdu'
   | 'thessaloniki'
-  | 'zagreb';
+  | 'zagreb'
+  | (string & {});
 
 /**
  * One locale a voice can speak, as a BCP-47 language-region tag plus whether it is
@@ -595,7 +600,8 @@ export interface VoiceMetadata {
 export interface VoiceUpdateParams {
   /**
    * Catalog accent id from GET /accents (for example `southern-us` or `parisian`).
-   * Display names are rejected on this API version.
+   * Display names are rejected on this API version. The SDK lists the accents it was
+   * generated with; newer ids from GET /accents are accepted too.
    */
   accent?: VoiceAccent | null;
 
@@ -666,7 +672,8 @@ export interface VoiceCloneParams {
 
   /**
    * Catalog accent id from GET /accents (for example `southern-us` or `parisian`).
-   * Display names are rejected on this API version.
+   * Display names are rejected on this API version. The SDK lists the accents it was
+   * generated with; newer ids from GET /accents are accepted too.
    */
   accent?: VoiceAccent | null;
 
@@ -698,7 +705,8 @@ export interface VoiceGetParams {
 export interface VoiceLocalizeParams {
   /**
    * Catalog accent id from GET /accents (for example `southern-us` or `parisian`).
-   * Display names are rejected on this API version.
+   * Display names are rejected on this API version. The SDK lists the accents it was
+   * generated with; newer ids from GET /accents are accepted too.
    */
   accent: VoiceAccent;
 
