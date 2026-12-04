@@ -22,6 +22,8 @@ import * as TopLevelAPI from './resources/top-level';
 import { GetStatusResponse } from './resources/top-level';
 import { APIPromise } from './core/api-promise';
 import { AccessToken, AccessTokenCreateParams, AccessTokenCreateResponse } from './resources/access-token';
+import { Balance, BalanceRetrieveResponse } from './resources/balance';
+import { Concurrency, ConcurrencyRetrieveResponse } from './resources/concurrency';
 import {
   FineTune,
   FineTuneBaseModel,
@@ -96,6 +98,7 @@ import {
   VoicesCursorIDPage,
 } from './resources/voices';
 import { Watermark, WatermarkDetectParams, WatermarkDetectResponse } from './resources/watermark';
+import { Whoami, WhoamiResource } from './resources/whoami';
 import {
   Agent,
   AgentCreateParams,
@@ -926,7 +929,10 @@ export class Cartesia {
   static toFile = Uploads.toFile;
 
   agents: API.Agents = new API.Agents(this);
+  balance: API.Balance = new API.Balance(this);
+  concurrency: API.Concurrency = new API.Concurrency(this);
   usage: API.Usage = new API.Usage(this);
+  whoami: API.WhoamiResource = new API.WhoamiResource(this);
   accessToken: API.AccessToken = new API.AccessToken(this);
   datasets: API.Datasets = new API.Datasets(this);
   fineTunes: API.FineTunes = new API.FineTunes(this);
@@ -939,7 +945,10 @@ export class Cartesia {
 }
 
 Cartesia.Agents = Agents;
+Cartesia.Balance = Balance;
+Cartesia.Concurrency = Concurrency;
 Cartesia.Usage = Usage;
+Cartesia.WhoamiResource = WhoamiResource;
 Cartesia.AccessToken = AccessToken;
 Cartesia.Datasets = Datasets;
 Cartesia.FineTunes = FineTunes;
@@ -969,7 +978,13 @@ export declare namespace Cartesia {
     type AgentListParams as AgentListParams,
   };
 
+  export { Balance as Balance, type BalanceRetrieveResponse as BalanceRetrieveResponse };
+
+  export { Concurrency as Concurrency, type ConcurrencyRetrieveResponse as ConcurrencyRetrieveResponse };
+
   export { Usage as Usage };
+
+  export { WhoamiResource as WhoamiResource, type Whoami as Whoami };
 
   export {
     AccessToken as AccessToken,

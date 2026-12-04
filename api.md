@@ -57,6 +57,22 @@ Methods:
 - <code title="get /v1/agents/tools">client.agents.tools.<a href="./src/resources/agents/tools.ts">list</a>({ ...params }) -> ToolListResponse</code>
 - <code title="delete /v1/agents/tools/{tool_id}">client.agents.tools.<a href="./src/resources/agents/tools.ts">delete</a>(toolID) -> void</code>
 
+## ManagedWebhooks
+
+Types:
+
+- <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhook</a></code>
+- <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhookCreateResponse</a></code>
+- <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhookListResponse</a></code>
+
+Methods:
+
+- <code title="post /v1/agents/webhooks">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">create</a>({ ...params }) -> ManagedWebhookCreateResponse</code>
+- <code title="get /v1/agents/webhooks/{webhook_id}">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">retrieve</a>(webhookID) -> ManagedWebhook</code>
+- <code title="patch /v1/agents/webhooks/{webhook_id}">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">update</a>(webhookID, { ...params }) -> ManagedWebhook</code>
+- <code title="get /v1/agents/webhooks">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">list</a>({ ...params }) -> ManagedWebhookListResponse</code>
+- <code title="delete /v1/agents/webhooks/{webhook_id}">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">delete</a>(webhookID) -> void</code>
+
 ## Versions
 
 Types:
@@ -227,6 +243,26 @@ Methods:
 - <code title="post /agents/documents/bulk">client.agents.knowledgeBase.documents.<a href="./src/resources/agents/knowledge-base/documents.ts">createBulk</a>({ ...params }) -> DocumentCreateBulkResponse</code>
 - <code title="post /agents/documents/{document_id}/retry">client.agents.knowledgeBase.documents.<a href="./src/resources/agents/knowledge-base/documents.ts">retry</a>(documentID) -> Document</code>
 
+# Balance
+
+Types:
+
+- <code><a href="./src/resources/balance.ts">BalanceRetrieveResponse</a></code>
+
+Methods:
+
+- <code title="get /balance">client.balance.<a href="./src/resources/balance.ts">retrieve</a>() -> BalanceRetrieveResponse</code>
+
+# Concurrency
+
+Types:
+
+- <code><a href="./src/resources/concurrency.ts">ConcurrencyRetrieveResponse</a></code>
+
+Methods:
+
+- <code title="get /concurrency">client.concurrency.<a href="./src/resources/concurrency.ts">retrieve</a>() -> ConcurrencyRetrieveResponse</code>
+
 # Usage
 
 ## Agents
@@ -248,6 +284,26 @@ Types:
 Methods:
 
 - <code title="get /usage/credits">client.usage.credits.<a href="./src/resources/usage/credits.ts">retrieve</a>({ ...params }) -> CreditRetrieveResponse</code>
+
+## Concurrency
+
+Types:
+
+- <code><a href="./src/resources/usage/concurrency.ts">ConcurrencyRetrieveResponse</a></code>
+
+Methods:
+
+- <code title="get /usage/concurrency">client.usage.concurrency.<a href="./src/resources/usage/concurrency.ts">retrieve</a>({ ...params }) -> ConcurrencyRetrieveResponse</code>
+
+# Whoami
+
+Types:
+
+- <code><a href="./src/resources/whoami.ts">Whoami</a></code>
+
+Methods:
+
+- <code title="get /whoami">client.whoami.<a href="./src/resources/whoami.ts">retrieve</a>() -> Whoami</code>
 
 # AccessToken
 

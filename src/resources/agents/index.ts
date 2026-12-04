@@ -24,6 +24,15 @@ export {
 } from './calls/index';
 export { KnowledgeBase } from './knowledge-base/index';
 export {
+  ManagedWebhooks,
+  type ManagedWebhook,
+  type ManagedWebhookCreateResponse,
+  type ManagedWebhookListResponse,
+  type ManagedWebhookCreateParams,
+  type ManagedWebhookUpdateParams,
+  type ManagedWebhookListParams,
+} from './managed-webhooks';
+export {
   Metrics,
   type Metric,
   type MetricListResponse,

@@ -11,6 +11,8 @@ export {
   type AgentListParams,
   type AgentSummariesCursorIDPage,
 } from './agents/agents';
+export { Balance, type BalanceRetrieveResponse } from './balance';
+export { Concurrency, type ConcurrencyRetrieveResponse } from './concurrency';
 export {
   Datasets,
   type Dataset,
@@ -105,4 +107,5 @@ export {
   type VoicesCursorIDPage,
 } from './voices';
 export { Watermark, type WatermarkDetectResponse, type WatermarkDetectParams } from './watermark';
+export { WhoamiResource, type Whoami } from './whoami';
 export { type GetStatusResponse } from './top-level';

@@ -1,6 +1,16 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
+import * as ManagedWebhooksAPI from './managed-webhooks';
+import {
+  ManagedWebhook,
+  ManagedWebhookCreateParams,
+  ManagedWebhookCreateResponse,
+  ManagedWebhookListParams,
+  ManagedWebhookListResponse,
+  ManagedWebhookUpdateParams,
+  ManagedWebhooks,
+} from './managed-webhooks';
 import * as ModelsAPI from './models';
 import { Model as ModelsAPIModel, ModelListParams, Models, ModelsCursorIDPage } from './models';
 import * as SessionsAPI from './sessions';
@@ -89,6 +99,7 @@ import { path } from '../../internal/utils/path';
 export class Agents extends APIResource {
   models: ModelsAPI.Models = new ModelsAPI.Models(this._client);
   tools: ToolsAPI.Tools = new ToolsAPI.Tools(this._client);
+  managedWebhooks: ManagedWebhooksAPI.ManagedWebhooks = new ManagedWebhooksAPI.ManagedWebhooks(this._client);
   versions: VersionsAPI.Versions = new VersionsAPI.Versions(this._client);
   calls: CallsAPI.Calls = new CallsAPI.Calls(this._client);
   metrics: MetricsAPI.Metrics = new MetricsAPI.Metrics(this._client);
@@ -2087,6 +2098,7 @@ export interface AgentListParams extends CursorIDPageParams {
 
 Agents.Models = Models;
 Agents.Tools = Tools;
+Agents.ManagedWebhooks = ManagedWebhooks;
 Agents.Versions = Versions;
 Agents.Calls = Calls;
 Agents.Metrics = Metrics;
@@ -2121,6 +2133,16 @@ export declare namespace Agents {
     type ToolRetrieveParams as ToolRetrieveParams,
     type ToolUpdateParams as ToolUpdateParams,
     type ToolListParams as ToolListParams,
+  };
+
+  export {
+    ManagedWebhooks as ManagedWebhooks,
+    type ManagedWebhook as ManagedWebhook,
+    type ManagedWebhookCreateResponse as ManagedWebhookCreateResponse,
+    type ManagedWebhookListResponse as ManagedWebhookListResponse,
+    type ManagedWebhookCreateParams as ManagedWebhookCreateParams,
+    type ManagedWebhookUpdateParams as ManagedWebhookUpdateParams,
+    type ManagedWebhookListParams as ManagedWebhookListParams,
   };
 
   export {
