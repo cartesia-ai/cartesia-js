@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.0.0...v6.1.0) (2026-12-03)
+
+
+### Features
+
+* **voices:** accept accent ids added after the SDK was generated ([9b28a32](https://github.com/cartesia-ai/cartesia-js/commit/9b28a32e1e901a9c2214006e593e9ede6633a7fa))
+
 ## [6.0.0](https://github.com/cartesia-ai/cartesia-js/compare/v5.2.0...v6.0.0) (2026-12-01)
 
 
