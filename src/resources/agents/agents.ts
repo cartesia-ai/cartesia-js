@@ -32,6 +32,14 @@ import {
   Tools,
   WebhookBodyParam,
 } from './tools';
+import * as TrafficAllocationsAPI from './traffic-allocations';
+import {
+  TrafficAllocation,
+  TrafficAllocationListParams,
+  TrafficAllocationUpdateParams,
+  TrafficAllocations,
+  TrafficAllocationsCursorIDPage,
+} from './traffic-allocations';
 import * as VersionsAPI from './versions';
 import {
   Version as VersionsAPIVersion,
@@ -101,6 +109,9 @@ export class Agents extends APIResource {
   tools: ToolsAPI.Tools = new ToolsAPI.Tools(this._client);
   managedWebhooks: ManagedWebhooksAPI.ManagedWebhooks = new ManagedWebhooksAPI.ManagedWebhooks(this._client);
   versions: VersionsAPI.Versions = new VersionsAPI.Versions(this._client);
+  trafficAllocations: TrafficAllocationsAPI.TrafficAllocations = new TrafficAllocationsAPI.TrafficAllocations(
+    this._client,
+  );
   calls: CallsAPI.Calls = new CallsAPI.Calls(this._client);
   metrics: MetricsAPI.Metrics = new MetricsAPI.Metrics(this._client);
   webhooks: WebhooksAPI.Webhooks = new WebhooksAPI.Webhooks(this._client);
@@ -2100,6 +2111,7 @@ Agents.Models = Models;
 Agents.Tools = Tools;
 Agents.ManagedWebhooks = ManagedWebhooks;
 Agents.Versions = Versions;
+Agents.TrafficAllocations = TrafficAllocations;
 Agents.Calls = Calls;
 Agents.Metrics = Metrics;
 Agents.Webhooks = Webhooks;
@@ -2151,6 +2163,14 @@ export declare namespace Agents {
     type VersionsCursorIDPage as VersionsCursorIDPage,
     type VersionRetrieveParams as VersionRetrieveParams,
     type VersionListParams as VersionListParams,
+  };
+
+  export {
+    TrafficAllocations as TrafficAllocations,
+    type TrafficAllocation as TrafficAllocation,
+    type TrafficAllocationsCursorIDPage as TrafficAllocationsCursorIDPage,
+    type TrafficAllocationUpdateParams as TrafficAllocationUpdateParams,
+    type TrafficAllocationListParams as TrafficAllocationListParams,
   };
 
   export {

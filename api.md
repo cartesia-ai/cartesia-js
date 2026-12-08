@@ -84,6 +84,19 @@ Methods:
 - <code title="get /v1/agents/{agent_id}/versions/{version_id}">client.agents.versions.<a href="./src/resources/agents/versions.ts">retrieve</a>(versionID, { ...params }) -> Version</code>
 - <code title="get /v1/agents/{agent_id}/versions">client.agents.versions.<a href="./src/resources/agents/versions.ts">list</a>(agentID, { ...params }) -> VersionsCursorIDPage</code>
 
+## TrafficAllocations
+
+Types:
+
+- <code><a href="./src/resources/agents/traffic-allocations.ts">TrafficAllocation</a></code>
+
+Methods:
+
+- <code title="get /agents/{agent_id}/traffic-allocation">client.agents.trafficAllocations.<a href="./src/resources/agents/traffic-allocations.ts">retrieve</a>(agentID) -> TrafficAllocation</code>
+- <code title="put /agents/{agent_id}/traffic-allocation">client.agents.trafficAllocations.<a href="./src/resources/agents/traffic-allocations.ts">update</a>(agentID, { ...params }) -> TrafficAllocation</code>
+- <code title="get /agents/{agent_id}/traffic-allocations">client.agents.trafficAllocations.<a href="./src/resources/agents/traffic-allocations.ts">list</a>(agentID, { ...params }) -> TrafficAllocationsCursorIDPage</code>
+- <code title="delete /agents/{agent_id}/traffic-allocation">client.agents.trafficAllocations.<a href="./src/resources/agents/traffic-allocations.ts">clear</a>(agentID) -> void</code>
+
 ## Calls
 
 Types:
