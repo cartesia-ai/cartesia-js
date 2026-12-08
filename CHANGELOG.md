@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.2.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.1.0...v6.2.0) (2026-12-07)
+
+
+### Features
+
+* add balance, concurrency, webhook, and whoami operations ([78939fa](https://github.com/cartesia-ai/cartesia-js/commit/78939fa701a0ee1bea01b9cc4542ef48aba98eaf))
+
 ## [6.1.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.0.0...v6.1.0) (2026-12-03)
 
 
