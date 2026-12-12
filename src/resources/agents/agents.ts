@@ -616,6 +616,14 @@ export namespace Agent {
       transfer_to_number: SystemTools.TransferToNumber | null;
 
       /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Set to
+       * `null` to disable this tool.
+       */
+      say_verbatim?: SystemTools.SayVerbatim | null;
+
+      /**
        * Skip the agent's turn when the user asks for time to think or perform an action,
        * such as "Give me a second" or "Let me check". Existing check-in timing stays
        * unchanged unless `wait_timeout_secs` is configured. A configured timeout
@@ -722,6 +730,52 @@ export namespace Agent {
 
             type: 'sip_uri';
           }
+        }
+      }
+
+      /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Set to
+       * `null` to disable this tool.
+       */
+      export interface SayVerbatim {
+        /**
+         * What the tool does and when the agent should use it. Set to `null` to use the
+         * default system-optimized description.
+         */
+        description: string | null;
+
+        /**
+         * How the agent handles the caller speaking during the message, which they cannot
+         * interrupt. `respond_after` replies to what they said once the message has
+         * played, and `ignore` keeps it as context without replying. Defaults to
+         * `respond_after`.
+         */
+        interruptions: 'ignore' | 'respond_after';
+
+        /**
+         * Messages the agent says word for word, each when its condition is met.
+         */
+        messages: Array<SayVerbatim.Message>;
+      }
+
+      export namespace SayVerbatim {
+        export interface Message {
+          /**
+           * When the agent should say this message.
+           */
+          condition: string;
+
+          /**
+           * Identifies the message, such as `recording_consent`. Unique within the list.
+           */
+          name: string;
+
+          /**
+           * What the agent says, word for word. Supports `{{name}}` references.
+           */
+          text: string;
         }
       }
 
@@ -1284,6 +1338,14 @@ export namespace AgentCreateParams {
       end_call?: SystemTools.EndCall | null;
 
       /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Omit or
+       * set to `null` to disable this tool.
+       */
+      say_verbatim?: SystemTools.SayVerbatim | null;
+
+      /**
        * Configuration for sending DTMF tones. Omit or set to `null` to disable this
        * tool.
        */
@@ -1327,6 +1389,52 @@ export namespace AgentCreateParams {
          * decide, `force` always makes the agent speak first, and `off` never asks it to.
          */
         pre_tool_speech?: 'auto' | 'force' | 'off';
+      }
+
+      /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Omit or
+       * set to `null` to disable this tool.
+       */
+      export interface SayVerbatim {
+        /**
+         * Messages the agent says word for word, each when its condition is met.
+         */
+        messages: Array<SayVerbatim.Message>;
+
+        /**
+         * What the tool does and when the agent should use it. Set to `null` to use the
+         * default system-optimized description.
+         */
+        description?: string | null;
+
+        /**
+         * How the agent handles the caller speaking during the message, which they cannot
+         * interrupt. `respond_after` replies to what they said once the message has
+         * played, and `ignore` keeps it as context without replying. Defaults to
+         * `respond_after`.
+         */
+        interruptions?: 'ignore' | 'respond_after';
+      }
+
+      export namespace SayVerbatim {
+        export interface Message {
+          /**
+           * When the agent should say this message.
+           */
+          condition: string;
+
+          /**
+           * Identifies the message, such as `recording_consent`. Unique within the list.
+           */
+          name: string;
+
+          /**
+           * What the agent says, word for word. Supports `{{name}}` references.
+           */
+          text: string;
+        }
       }
 
       /**
@@ -1916,6 +2024,14 @@ export namespace AgentUpdateParams {
       end_call?: SystemTools.EndCall | null;
 
       /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Omit to
+       * keep the current setting or set to `null` to disable this tool.
+       */
+      say_verbatim?: SystemTools.SayVerbatim | null;
+
+      /**
        * Configuration for sending DTMF tones. Omit to keep the current setting or set to
        * `null` to disable this tool.
        */
@@ -1960,6 +2076,52 @@ export namespace AgentUpdateParams {
          * decide, `force` always makes the agent speak first, and `off` never asks it to.
          */
         pre_tool_speech?: 'auto' | 'force' | 'off';
+      }
+
+      /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Omit to
+       * keep the current setting or set to `null` to disable this tool.
+       */
+      export interface SayVerbatim {
+        /**
+         * What the tool does and when the agent should use it. Set to `null` to use the
+         * default system-optimized description.
+         */
+        description?: string | null;
+
+        /**
+         * How the agent handles the caller speaking during the message, which they cannot
+         * interrupt. `respond_after` replies to what they said once the message has
+         * played, and `ignore` keeps it as context without replying. Defaults to
+         * `respond_after`.
+         */
+        interruptions?: 'ignore' | 'respond_after';
+
+        /**
+         * Messages the agent says word for word, each when its condition is met.
+         */
+        messages?: Array<SayVerbatim.Message>;
+      }
+
+      export namespace SayVerbatim {
+        export interface Message {
+          /**
+           * When the agent should say this message.
+           */
+          condition: string;
+
+          /**
+           * Identifies the message, such as `recording_consent`. Unique within the list.
+           */
+          name: string;
+
+          /**
+           * What the agent says, word for word. Supports `{{name}}` references.
+           */
+          text: string;
+        }
       }
 
       /**
