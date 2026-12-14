@@ -148,7 +148,8 @@ export interface PhoneNumber {
   created_at: string;
 
   /**
-   * The phone number in E.164 format (e.g. +14155551234).
+   * The phone number in E.164 format, such as `+14155551234`. On a SIP trunk, it can
+   * instead be a SIP user, such as `support` for `sip:support@sip.cartesia.ai`.
    */
   number: string;
 
@@ -278,7 +279,8 @@ export interface PhoneNumberProvisionResponse {
   created_at: string;
 
   /**
-   * The phone number in E.164 format (e.g. +14155551234).
+   * The phone number in E.164 format, such as `+14155551234`. On a SIP trunk, it can
+   * instead be a SIP user, such as `support` for `sip:support@sip.cartesia.ai`.
    */
   number: string;
 
@@ -418,7 +420,11 @@ export interface PhoneNumberImportParams {
   label: string;
 
   /**
-   * The phone number in E.164 format.
+   * The phone number in E.164 format, such as `+14155551234`. A SIP trunk also
+   * accepts a SIP user: the user part of `sip:<user>@sip.cartesia.ai`, such as
+   * `support`, of up to 64 letters and digits. Inbound SIP calls route to the number
+   * whose value exactly matches the user part of the call's To header, case and
+   * leading `+` included.
    */
   number: string;
 
