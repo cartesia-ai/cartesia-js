@@ -24,6 +24,7 @@ describe('resource pronunciationDicts', () => {
   test.skip('create: required and optional params', async () => {
     const response = await client.pronunciationDicts.create({
       name: 'name',
+      access: 'private',
       items: [
         {
           alias: 'alias',

@@ -69,6 +69,12 @@ export interface PronunciationDict {
   id: string;
 
   /**
+   * Who can use the resource. `private` means only the owner can use the resource.
+   * `public` means everyone can use the resource.
+   */
+  access: 'private' | 'public';
+
+  /**
    * ISO 8601 timestamp of when the dictionary was created
    */
   created_at: string;
@@ -92,6 +98,12 @@ export interface PronunciationDict {
    * Whether this dictionary is pinned for the user
    */
   pinned: boolean;
+
+  /**
+   * When the resource is returned by the list endpoint. `owner` means the resource
+   * appears for the owner only. `all` means the resource appears for all users.
+   */
+  visibility: 'owner' | 'all';
 }
 
 /**
@@ -123,12 +135,24 @@ export interface PronunciationDictCreateParams {
   name: string;
 
   /**
+   * Who can use the dictionary. `public` lets any Cartesia user with the dictionary
+   * ID use it. `private` restricts it to your organization.
+   */
+  access?: 'private' | 'public';
+
+  /**
    * Optional initial list of pronunciation mappings
    */
   items?: Array<PronunciationDictItem> | null;
 }
 
 export interface PronunciationDictUpdateParams {
+  /**
+   * Who can use the dictionary. `public` lets any Cartesia user with the dictionary
+   * ID use it. `private` restricts it to your organization.
+   */
+  access?: 'private' | 'public';
+
   /**
    * Updated list of pronunciation mappings
    */

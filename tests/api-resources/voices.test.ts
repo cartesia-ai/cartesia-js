@@ -104,6 +104,7 @@ describe('resource voices', () => {
       language: 'en',
       name: 'name',
       accent: 'southern-us',
+      access: 'private',
       base_voice_id: 'base_voice_id',
       description: 'description',
     });

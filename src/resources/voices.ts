@@ -606,6 +606,12 @@ export interface VoiceUpdateParams {
   accent?: VoiceAccent | null;
 
   /**
+   * Who can use the voice. `public` lets any Cartesia user with the voice ID use it.
+   * `private` restricts it to your organization.
+   */
+  access?: 'private' | 'public';
+
+  /**
    * The description of the voice.
    */
   description?: string;
@@ -676,6 +682,12 @@ export interface VoiceCloneParams {
    * generated with; newer ids from GET /accents are accepted too.
    */
   accent?: VoiceAccent | null;
+
+  /**
+   * Who can use the voice. `public` lets any Cartesia user with the voice ID use it.
+   * `private` restricts it to your organization.
+   */
+  access?: 'private' | 'public';
 
   /**
    * @deprecated The API ignores this field.
