@@ -25,9 +25,10 @@ describe('resource pronunciationDicts', () => {
     const response = await client.pronunciationDicts.create({
       name: 'name',
       access: 'private',
+      description: 'description',
       items: [
         {
-          alias: 'alias',
+          pronunciation: 'pronunciation',
           text: 'text',
           case_sensitive: true,
         },

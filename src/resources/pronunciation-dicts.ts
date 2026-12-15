@@ -60,7 +60,7 @@ export class PronunciationDicts extends APIResource {
 export type PronunciationDictsCursorIDPage = CursorIDPage<PronunciationDict>;
 
 /**
- * A dictionary of text-to-alias mappings
+ * A dictionary of text-to-pronunciation mappings
  */
 export interface PronunciationDict {
   /**
@@ -80,6 +80,16 @@ export interface PronunciationDict {
   created_at: string;
 
   /**
+   * Description of the pronunciation dictionary
+   */
+  description: string;
+
+  /**
+   * Whether your organization owns the pronunciation dictionary
+   */
+  is_owner: boolean;
+
+  /**
    * List of text-to-pronunciation mappings
    */
   items: Array<PronunciationDictItem>;
@@ -90,20 +100,25 @@ export interface PronunciationDict {
   name: string;
 
   /**
-   * ID of the user who owns this dictionary
-   */
-  owner_id: string;
-
-  /**
    * Whether this dictionary is pinned for the user
    */
   pinned: boolean;
+
+  /**
+   * ISO 8601 timestamp of when the dictionary was last updated
+   */
+  updated_at: string;
 
   /**
    * When the resource is returned by the list endpoint. `owner` means the resource
    * appears for the owner only. `all` means the resource appears for all users.
    */
   visibility: 'owner' | 'all';
+
+  /**
+   * Total number of entries in the dictionary
+   */
+  item_count?: number;
 }
 
 /**
@@ -113,7 +128,7 @@ export interface PronunciationDictItem {
   /**
    * A phonetic representation or text to be said in place of the original text
    */
-  alias: string;
+  pronunciation: string;
 
   /**
    * The original text to be replaced
@@ -121,9 +136,9 @@ export interface PronunciationDictItem {
   text: string;
 
   /**
-   * When false (default), match every capitalization of `text` (Sonic 3.6). When
-   * true, keep existing matching: lowercase keys also match sentence-start
-   * capitalization.
+   * Present only when true. Omitted means false: match every capitalization of
+   * `text` (Sonic 3.6). When true, keep existing matching: lowercase keys also match
+   * sentence-start capitalization (`cat`/`Cat`, not `CAT`).
    */
   case_sensitive?: boolean;
 }
@@ -141,9 +156,38 @@ export interface PronunciationDictCreateParams {
   access?: 'private' | 'public';
 
   /**
+   * Description of the pronunciation dictionary
+   */
+  description?: string;
+
+  /**
    * Optional initial list of pronunciation mappings
    */
-  items?: Array<PronunciationDictItem> | null;
+  items?: Array<PronunciationDictCreateParams.Item> | null;
+}
+
+export namespace PronunciationDictCreateParams {
+  /**
+   * A text-to-pronunciation mapping to add to a dictionary
+   */
+  export interface Item {
+    /**
+     * A phonetic representation or text to be said in place of the original text
+     */
+    pronunciation: string;
+
+    /**
+     * The original text to be replaced
+     */
+    text: string;
+
+    /**
+     * When omitted or true (default), keep existing matching: lowercase keys also
+     * match sentence-start capitalization (`cat`/`Cat`, not `CAT`). When false, match
+     * every capitalization of `text` (Sonic 3.6).
+     */
+    case_sensitive?: boolean;
+  }
 }
 
 export interface PronunciationDictUpdateParams {
@@ -154,14 +198,43 @@ export interface PronunciationDictUpdateParams {
   access?: 'private' | 'public';
 
   /**
+   * New description for the pronunciation dictionary
+   */
+  description?: string;
+
+  /**
    * Updated list of pronunciation mappings
    */
-  items?: Array<PronunciationDictItem> | null;
+  items?: Array<PronunciationDictUpdateParams.Item> | null;
 
   /**
    * New name for the pronunciation dictionary
    */
   name?: string | null;
+}
+
+export namespace PronunciationDictUpdateParams {
+  /**
+   * A text-to-pronunciation mapping to add to a dictionary
+   */
+  export interface Item {
+    /**
+     * A phonetic representation or text to be said in place of the original text
+     */
+    pronunciation: string;
+
+    /**
+     * The original text to be replaced
+     */
+    text: string;
+
+    /**
+     * When omitted or true (default), keep existing matching: lowercase keys also
+     * match sentence-start capitalization (`cat`/`Cat`, not `CAT`). When false, match
+     * every capitalization of `text` (Sonic 3.6).
+     */
+    case_sensitive?: boolean;
+  }
 }
 
 export interface PronunciationDictListParams extends CursorIDPageParams {
