@@ -117,6 +117,14 @@ export namespace Version {
     initial_message_interruptions: 'allow' | 'ignore' | 'respond_after';
 
     /**
+     * ID of the pre-call initiation webhook, called for dynamic variables before each
+     * inbound phone call and before outbound calls that supply none. It must be
+     * created with POST /v1/agents/webhooks; a legacy webhook is refused with
+     * webhook_legacy_unsupported.
+     */
+    initiation_webhook_id: string | null;
+
+    /**
      * Instructions that define the agent's behavior. Supports `{{name}}` references;
      * missing values leave the reference unchanged.
      */
@@ -463,6 +471,14 @@ export namespace Version {
       transfer_to_number: SystemTools.TransferToNumber | null;
 
       /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Set to
+       * `null` to disable this tool.
+       */
+      say_verbatim?: SystemTools.SayVerbatim | null;
+
+      /**
        * Skip the agent's turn when the user asks for time to think or perform an action,
        * such as "Give me a second" or "Let me check". Existing check-in timing stays
        * unchanged unless `wait_timeout_secs` is configured. A configured timeout
@@ -569,6 +585,52 @@ export namespace Version {
 
             type: 'sip_uri';
           }
+        }
+      }
+
+      /**
+       * Say fixed messages word for word, without the caller being able to interrupt
+       * them. The agent says a message by name when its condition is met. Use it for
+       * disclosures and consent questions that must be said exactly as written. Set to
+       * `null` to disable this tool.
+       */
+      export interface SayVerbatim {
+        /**
+         * What the tool does and when the agent should use it. Set to `null` to use the
+         * default system-optimized description.
+         */
+        description: string | null;
+
+        /**
+         * How the agent handles the caller speaking during the message, which they cannot
+         * interrupt. `respond_after` replies to what they said once the message has
+         * played, and `ignore` keeps it as context without replying. Defaults to
+         * `respond_after`.
+         */
+        interruptions: 'ignore' | 'respond_after';
+
+        /**
+         * Messages the agent says word for word, each when its condition is met.
+         */
+        messages: Array<SayVerbatim.Message>;
+      }
+
+      export namespace SayVerbatim {
+        export interface Message {
+          /**
+           * When the agent should say this message.
+           */
+          condition: string;
+
+          /**
+           * Identifies the message, such as `recording_consent`. Unique within the list.
+           */
+          name: string;
+
+          /**
+           * What the agent says, word for word. Supports `{{name}}` references.
+           */
+          text: string;
         }
       }
 

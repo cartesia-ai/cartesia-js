@@ -452,10 +452,12 @@ export type VoiceAccent =
   | 'abruzzo-italian'
   | 'african-american'
   | 'african-french'
-  | 'arabic'
   | 'arabic-english'
+  | 'argentinian'
   | 'australian'
+  | 'austrian-german'
   | 'bagheli'
+  | 'belgian-dutch'
   | 'belgian-french'
   | 'brazilian-portuguese'
   | 'british'
@@ -467,6 +469,7 @@ export type VoiceAccent =
   | 'canadian-english'
   | 'canadian-french'
   | 'castilian'
+  | 'central-catalan'
   | 'central-tamil'
   | 'central-thai'
   | 'central-vietnamese'
@@ -474,19 +477,19 @@ export type VoiceAccent =
   | 'colombian'
   | 'czech'
   | 'danish'
+  | 'dominican'
+  | 'egyptian-arabic'
+  | 'emirati-arabic'
   | 'european-portuguese'
   | 'finnish'
   | 'general-american'
-  | 'high-german'
-  | 'hindi'
+  | 'hong-kong-cantonese'
+  | 'indian-bengali'
   | 'indian-english'
   | 'indian-urdu'
   | 'irish'
   | 'israeli'
   | 'istanbul'
-  | 'italian'
-  | 'jakarta'
-  | 'japanese'
   | 'jessore'
   | 'khaleeji'
   | 'konkani'
@@ -505,28 +508,41 @@ export type VoiceAccent =
   | 'north-kerala'
   | 'odia'
   | 'oslo'
+  | 'panamanian'
   | 'parisian'
   | 'parsi'
   | 'peruvian'
+  | 'philippine-english'
   | 'polish'
   | 'powadhi'
+  | 'puerto-rican'
   | 'randstad'
   | 'romanian'
   | 'russian'
+  | 'scottish'
   | 'singaporean'
   | 'slovak'
   | 'south-african'
-  | 'southern-us'
   | 'southern-karnataka'
+  | 'southern-us'
   | 'southern-vietnamese'
+  | 'standard-basque'
+  | 'standard-galician'
+  | 'standard-german'
+  | 'standard-hindi'
+  | 'standard-indonesian'
+  | 'standard-italian'
   | 'standard-japanese'
   | 'stockholm'
   | 'swiss-standard'
   | 'taiwanese-mandarin'
   | 'tbilisi'
   | 'telangana'
-  | 'urdu'
   | 'thessaloniki'
+  | 'united-states-spanish'
+  | 'urdu'
+  | 'valencian'
+  | 'welsh'
   | 'zagreb'
   | (string & {});
 
@@ -606,6 +622,12 @@ export interface VoiceUpdateParams {
   accent?: VoiceAccent | null;
 
   /**
+   * Who can use the voice. `public` lets any Cartesia user with the voice ID use it.
+   * `private` restricts it to your organization.
+   */
+  access?: 'private' | 'public';
+
+  /**
    * The description of the voice.
    */
   description?: string;
@@ -676,6 +698,12 @@ export interface VoiceCloneParams {
    * generated with; newer ids from GET /accents are accepted too.
    */
   accent?: VoiceAccent | null;
+
+  /**
+   * Who can use the voice. `public` lets any Cartesia user with the voice ID use it.
+   * `private` restricts it to your organization.
+   */
+  access?: 'private' | 'public';
 
   /**
    * @deprecated The API ignores this field.

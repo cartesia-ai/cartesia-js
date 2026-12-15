@@ -71,6 +71,13 @@ export {
   type ToolListParams,
 } from './tools';
 export {
+  TrafficAllocations,
+  type TrafficAllocation,
+  type TrafficAllocationUpdateParams,
+  type TrafficAllocationListParams,
+  type TrafficAllocationsCursorIDPage,
+} from './traffic-allocations';
+export {
   Versions,
   type Version,
   type VersionRetrieveParams,
