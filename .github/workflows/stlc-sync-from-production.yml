@@ -13,7 +13,7 @@ on:
     - cron: '17 */6 * * *'
   workflow_dispatch: {}
   repository_dispatch:
-    types: [prod-released]
+    types: [prod-released, prod-pushed]
 
 permissions:
   # The back-sync push is done with a scoped stlc-App token (below), not the
@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: stlc-sync-from-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync:
