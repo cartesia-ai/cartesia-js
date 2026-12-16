@@ -1,5 +1,24 @@
 # Changelog
 
+## [6.3.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.2.0...v6.3.0) (2026-12-16)
+
+
+### Features
+
+* **agents:** add initiation_webhook_id to managed agent config ([24ff73c](https://github.com/cartesia-ai/cartesia-js/commit/24ff73cb7d74bdd05b1bbd75480d16c79b72afa0))
+* **agents:** add say_verbatim system tool ([83f5956](https://github.com/cartesia-ai/cartesia-js/commit/83f5956318666b062406b5d4c6feda42ac512154))
+
+
+### Chores
+
+* merge production main into staging ([682a30a](https://github.com/cartesia-ai/cartesia-js/commit/682a30a92de5318edc92a0c13a6fa9e580ec835c))
+
+
+### Documentation
+
+* flush_id starts at 0, not 1 ([323b38a](https://github.com/cartesia-ai/cartesia-js/commit/323b38a447b3f3136ce20dee3107f4cd6caac970))
+* **phone-numbers:** accept a SIP user as a SIP trunk number ([c8cd712](https://github.com/cartesia-ai/cartesia-js/commit/c8cd7124e769354fb8645b8932f5994d3e6498b4))
+
 ## [6.2.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.1.0...v6.2.0) (2026-12-07)
 
 
