@@ -14,7 +14,7 @@ export class ManualFinalize extends APIResource {
    *
    * Basic usage:
    *   1. Connect to the WebSocket: `const ws = cartesia.stt.manualFinalize.websocket({ model, encoding, sample_rate })`
-   *   2. Send audio in small chunks (e.g. 100ms) using `ws.sendRaw()`
+   *   2. Send audio in small chunks (e.g. 80ms) using `ws.sendRaw()`
    *   3. When the user is done speaking: `ws.send("finalize")`
    *   4. Receive transcripts (each message is a delta and is not cumulative)
    *   5. Repeat 2-4

@@ -26,7 +26,7 @@ function createClient(token: string): Cartesia {
   return new Cartesia({ token });
 }
 
-const AUDIO_CHUNK_MS = 100;
+const AUDIO_CHUNK_MS = 80;
 const AUDIO_CONTEXT_ENCODING = 'pcm_f32le';
 
 function createFloat32AudioChunker(
