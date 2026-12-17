@@ -1,5 +1,24 @@
 # Changelog
 
+## [6.3.1](https://github.com/cartesia-ai/cartesia-js/compare/v6.3.0...v6.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **examples:** resolve #node-deps when running from source ([#45](https://github.com/cartesia-ai/cartesia-js/issues/45)) ([48ddc21](https://github.com/cartesia-ai/cartesia-js/commit/48ddc2143372d9f5d4a6004ed4ad7b4d18c8ad7c))
+* **stt:** correct turn detection defaults and end timeout description ([5c24360](https://github.com/cartesia-ai/cartesia-js/commit/5c2436010afd9d7de42b2a2757c39e10dfab2412))
+* **voices:** drop retired accents from VoiceAccent ([d27490f](https://github.com/cartesia-ai/cartesia-js/commit/d27490f5283f05790fc67bdedd41ad209cf1acbf))
+
+
+### Chores
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#136](https://github.com/cartesia-ai/cartesia-js/issues/136)) ([189e4cc](https://github.com/cartesia-ai/cartesia-js/commit/189e4ccab38e54a470f016ac8ccd789c1c84eab1))
+
+
+### Documentation
+
+* **examples:** fix resource leaks and small inaccuracies in examples ([#43](https://github.com/cartesia-ai/cartesia-js/issues/43)) ([b1ffc51](https://github.com/cartesia-ai/cartesia-js/commit/b1ffc5196997f8cc320fb013e8f105ab5cdb109f))
+
 ## [6.3.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.2.0...v6.3.0) (2026-12-16)
 
 
