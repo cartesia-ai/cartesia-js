@@ -11,7 +11,7 @@ export class AutoFinalize extends APIResource {
    * This is the recommended STT method for building voice agents.
    *
    * Usage:
-   *   - Send audio in chunks (e.g. 100 ms) using `ws.sendRaw()`
+   *   - Send audio in chunks (e.g. 80 ms) using `ws.sendRaw()`
    *   - Send JSON commands using `ws.send()`
    *   - See [examples](https://github.com/cartesia-ai/cartesia-js/tree/main/examples) for reference
    *
