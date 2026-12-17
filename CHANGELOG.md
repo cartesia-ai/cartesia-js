@@ -1,5 +1,23 @@
 # Changelog
 
+## [6.4.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.3.1...v6.4.0) (2026-12-17)
+
+
+### Features
+
+* **agents:** add initial_message to language presets ([d2b71da](https://github.com/cartesia-ai/cartesia-js/commit/d2b71da5e570d6326716ed1fd546b9ceba48b1f4))
+
+
+### Bug Fixes
+
+* use live accent ids in AttachVoiceAccent ([cda9b44](https://github.com/cartesia-ai/cartesia-js/commit/cda9b446c01995ee4112a16ade0d310fca05573d))
+
+
+### Documentation
+
+* **examples:** use 80 ms chunks for streaming STT ([#142](https://github.com/cartesia-ai/cartesia-js/issues/142)) ([57230f1](https://github.com/cartesia-ai/cartesia-js/commit/57230f1e646c6f80a7e1a027b7e648022fbcfc6a))
+* **tts:** correct max_buffer_delay_ms default in ContextOptions JSDoc ([#42](https://github.com/cartesia-ai/cartesia-js/issues/42)) ([c623401](https://github.com/cartesia-ai/cartesia-js/commit/c62340152c006ccad6fdba8444d98c6cd5900ecd))
+
 ## [6.3.1](https://github.com/cartesia-ai/cartesia-js/compare/v6.3.0...v6.3.1) (2026-12-17)
 
 
