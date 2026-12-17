@@ -19,7 +19,7 @@ import Cartesia, {
 
 type PCMEncoding = 'pcm_s16le' | 'pcm_s32le' | 'pcm_f16le' | 'pcm_f32le' | 'pcm_mulaw' | 'pcm_alaw';
 
-const AUDIO_CHUNK_MS = 100;
+const AUDIO_CHUNK_MS = 80;
 
 const BYTES_PER_SAMPLE: Record<PCMEncoding, number> = {
   pcm_s16le: 2,
@@ -663,7 +663,7 @@ async function sttTranscribe(client: Cartesia, args: string[]): Promise<void> {
  * Realtime STT with turn detection: recommended for voice agents.
  *
  * Generates test audio via TTS and pipes it into the STT WebSocket in
- * real-time 100 ms chunks, then prints turn events.
+ * real-time 80 ms chunks, then prints turn events.
  */
 async function sttAutoFinalizeWebsocket(client: Cartesia, args: string[]): Promise<void> {
   const input = args.length > 0 ? args.join(' ') : 'The quick brown fox jumps over the lazy dog.';
@@ -745,7 +745,7 @@ async function sttAutoFinalizeWebsocket(client: Cartesia, args: string[]): Promi
  * Realtime STT (Manual Finalize): recommended for push-to-talk apps.
  *
  * Generates test audio via TTS, pipes it into the STT WebSocket in real-time
- * 100 ms chunks, then sends `finalize` to trigger transcription of the
+ * 80 ms chunks, then sends `finalize` to trigger transcription of the
  * buffered audio.
  */
 async function sttManualFinalizeWebsocket(client: Cartesia, args: string[]): Promise<void> {
