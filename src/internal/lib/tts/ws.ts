@@ -78,10 +78,11 @@ export interface ContextOptions {
    * The maximum time in milliseconds to buffer text before starting generation.
    * Values between [0, 5000]ms are supported. Defaults to 3000ms.
    *
-   * When set, the model will buffer incoming text chunks until it's confident it has
-   * enough context to generate high-quality speech, or the buffer delay elapses,
-   * whichever comes first. Without this option set, the model will kick off
-   * generations immediately, ceding control of buffering to the user.
+   * The model buffers incoming text chunks until it's confident it has enough
+   * context to generate high-quality speech, or the buffer delay elapses,
+   * whichever comes first. If you omit this option, the server uses the 3000ms
+   * default; it does not start generating immediately. Set it to `0` to start
+   * generating as soon as text arrives and handle buffering yourself.
    *
    * Use this to balance responsiveness with higher quality speech generation, which
    * often benefits from having more context.
