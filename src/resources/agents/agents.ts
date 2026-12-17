@@ -418,10 +418,14 @@ export namespace Agent {
        * Settings for each language, keyed by a language, such as es, or a locale, such
        * as es-MX. A preset applies whenever the agent speaks exactly its tag, the
        * primary included, so a preset for es doesn't apply to es-MX. presets.voice_id is
-       * the voice the agent speaks the language with, and presets.normalization the
-       * locale it uses to read the language's numbers, dates and currencies.
-       * presets.voice_id is absent when the language uses the agent's voice, and
-       * presets.normalization when it uses the language's own rules.
+       * the voice the agent speaks the language with, presets.normalization the locale
+       * it uses to read the language's numbers, dates and currencies, and
+       * presets.initial_message the message it says first when a call starts in the
+       * language, in place of the agent's top-level initial_message. An empty
+       * presets.initial_message (`""`) means no introduction, so the agent stays silent
+       * until the user speaks. presets.voice_id is absent when the language uses the
+       * agent's voice, presets.normalization when it uses the language's own rules, and
+       * presets.initial_message when it uses the agent's top-level initial_message.
        */
       presets: { [key: string]: Language.Presets };
 
@@ -433,6 +437,8 @@ export namespace Agent {
 
     export namespace Language {
       export interface Presets {
+        initial_message?: string;
+
         normalization?: string;
 
         voice_id?: string;
@@ -1138,6 +1144,17 @@ export namespace AgentCreateParams {
     export namespace Language {
       export interface Presets {
         /**
+         * Message the agent says first when a call starts in this language, in place of
+         * the agent's top-level initial_message. To use the top-level initial_message,
+         * leave this field out of the preset. Set it explicitly to `""` (an empty string)
+         * for no introduction, so the agent stays silent until the user speaks. May
+         * include dynamic variables, such as `{{customer_name}}`. If a variable used here
+         * has no value when the call starts, the call is refused with a
+         * missing_dynamic_variables error.
+         */
+        initial_message?: string;
+
+        /**
          * Locale the agent uses to read this language's numbers, dates and currencies,
          * such as en-IN. Omit to use the language's own rules.
          */
@@ -1822,6 +1839,17 @@ export namespace AgentUpdateParams {
 
     export namespace Language {
       export interface Presets {
+        /**
+         * Message the agent says first when a call starts in this language, in place of
+         * the agent's top-level initial_message. To use the top-level initial_message,
+         * leave this field out of the preset. Set it explicitly to `""` (an empty string)
+         * for no introduction, so the agent stays silent until the user speaks. May
+         * include dynamic variables, such as `{{customer_name}}`. If a variable used here
+         * has no value when the call starts, the call is refused with a
+         * missing_dynamic_variables error.
+         */
+        initial_message?: string;
+
         /**
          * Locale the agent uses to read this language's numbers, dates and currencies,
          * such as en-IN. Omit to use the language's own rules.

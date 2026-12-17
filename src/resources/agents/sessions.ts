@@ -122,7 +122,8 @@ export namespace SessionCreateWebrtcParams {
 
     /**
      * Message spoken when the call begins. Set to `null` to wait for the caller to
-     * speak first.
+     * speak first. If the call's primary language has a preset with its own
+     * `initial_message`, that message is used instead.
      */
     initial_message?: string | null;
 
@@ -162,6 +163,22 @@ export namespace SessionCreateWebrtcParams {
     }
 
     export interface Language {
+      /**
+       * Other languages the caller can switch to during this call, in order. Each is a
+       * language, such as `fr`, or a locale, such as `es-MX`. Replaces the published
+       * list; `[]` allows none. Omit to inherit the published list. Each base language
+       * may appear only once, except that the primary may repeat here.
+       */
+      additional?: Array<string>;
+
+      /**
+       * Settings for each language during this call, keyed by a language, such as `es`,
+       * or a locale, such as `es-MX`. Replaces the published presets; `{}` clears them.
+       * Omit to inherit the published presets. A preset applies whenever the agent
+       * speaks exactly its tag, the primary included.
+       */
+      presets?: { [key: string]: Language.Presets };
+
       /**
        * Primary language used for this call. Omit to inherit the published language or
        * set to `null` to use English (`en`).
@@ -268,6 +285,32 @@ export namespace SessionCreateWebrtcParams {
         | 'vi-VN'
         | 'zh-CN'
         | null;
+    }
+
+    export namespace Language {
+      export interface Presets {
+        /**
+         * Message the agent says first when this call starts in this language, in place of
+         * the top-level `initial_message`, including one set in these overrides. Set it to
+         * `""` for no introduction, so the agent stays silent until the user speaks. May
+         * include dynamic variables, such as `{{customer_name}}`. If a variable used here
+         * has no value when the call starts, the call is refused with a
+         * missing_dynamic_variables error.
+         */
+        initial_message?: string;
+
+        /**
+         * Locale the agent uses to read this language's numbers, dates and currencies,
+         * such as `en-IN`. Omit to use the language's own rules.
+         */
+        normalization?: string;
+
+        /**
+         * ID of the voice the agent speaks this language with, instead of
+         * `audio.output.voice_id`.
+         */
+        voice_id?: string;
+      }
     }
   }
 }
@@ -295,7 +338,8 @@ export namespace SessionCreateWebsocketParams {
 
     /**
      * Message spoken when the call begins. Set to `null` to wait for the caller to
-     * speak first.
+     * speak first. If the call's primary language has a preset with its own
+     * `initial_message`, that message is used instead.
      */
     initial_message?: string | null;
 
@@ -335,6 +379,22 @@ export namespace SessionCreateWebsocketParams {
     }
 
     export interface Language {
+      /**
+       * Other languages the caller can switch to during this call, in order. Each is a
+       * language, such as `fr`, or a locale, such as `es-MX`. Replaces the published
+       * list; `[]` allows none. Omit to inherit the published list. Each base language
+       * may appear only once, except that the primary may repeat here.
+       */
+      additional?: Array<string>;
+
+      /**
+       * Settings for each language during this call, keyed by a language, such as `es`,
+       * or a locale, such as `es-MX`. Replaces the published presets; `{}` clears them.
+       * Omit to inherit the published presets. A preset applies whenever the agent
+       * speaks exactly its tag, the primary included.
+       */
+      presets?: { [key: string]: Language.Presets };
+
       /**
        * Primary language used for this call. Omit to inherit the published language or
        * set to `null` to use English (`en`).
@@ -441,6 +501,32 @@ export namespace SessionCreateWebsocketParams {
         | 'vi-VN'
         | 'zh-CN'
         | null;
+    }
+
+    export namespace Language {
+      export interface Presets {
+        /**
+         * Message the agent says first when this call starts in this language, in place of
+         * the top-level `initial_message`, including one set in these overrides. Set it to
+         * `""` for no introduction, so the agent stays silent until the user speaks. May
+         * include dynamic variables, such as `{{customer_name}}`. If a variable used here
+         * has no value when the call starts, the call is refused with a
+         * missing_dynamic_variables error.
+         */
+        initial_message?: string;
+
+        /**
+         * Locale the agent uses to read this language's numbers, dates and currencies,
+         * such as `en-IN`. Omit to use the language's own rules.
+         */
+        normalization?: string;
+
+        /**
+         * ID of the voice the agent speaks this language with, instead of
+         * `audio.output.voice_id`.
+         */
+        voice_id?: string;
+      }
     }
   }
 }
