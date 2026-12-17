@@ -1,8 +1,11 @@
 /**
- * Node.js examples for Cartesia JS SDK v4.x
+ * Node.js examples for the Cartesia JS SDK.
  *
- * Run an example:
- *   pnpm i && CARTESIA_API_KEY=... pnpm tsn examples/node_examples.ts <functionName>
+ * WebSocket examples in Node need the `ws` peer dependency
+ * (`npm install ws`); it is already a dev dependency of this repo.
+ *
+ * Run an example from the repo root (after `pnpm install`):
+ *   CARTESIA_API_KEY=... npx ts-node -r tsconfig-paths/register examples/node_examples.ts <functionName>
  */
 
 import * as fs from 'fs';
@@ -388,14 +391,17 @@ async function ttsWebsocketConcurrentContexts(client: Cartesia): Promise<void> {
 
     async function collect(ctx: { receive: typeof ctx1.receive }, filename: string): Promise<void> {
       const file = fs.createWriteStream(filename);
-      for await (const event of ctx.receive()) {
-        if (event.type === 'chunk' && event.audio) {
-          file.write(event.audio);
-        } else if (event.type === 'error') {
-          throw new Error(`${event.title}: ${event.message}`);
+      try {
+        for await (const event of ctx.receive()) {
+          if (event.type === 'chunk' && event.audio) {
+            file.write(event.audio);
+          } else if (event.type === 'error') {
+            throw new Error(`${event.title}: ${event.message}`);
+          }
         }
+      } finally {
+        file.end();
       }
-      file.end();
     }
 
     const filename1 = `tts_concurrent_ctx1_${ts}.pcm`;
@@ -532,7 +538,7 @@ async function ttsSSEWithTimestamps(client: Cartesia): Promise<void> {
 // Voices API
 // =============================================================================
 
-/** List voices with pagination via a `loadMore()` function. */
+/** List voices, paging manually with `hasNextPage()` and `getNextPage()`. */
 async function voicesList(client: Cartesia): Promise<void> {
   console.log('loading page 1...');
 
@@ -559,12 +565,7 @@ async function voicesList(client: Cartesia): Promise<void> {
 async function voicesGet(client: Cartesia, args: string[]): Promise<void> {
   const voiceId = args[0] ?? '6ccbfb76-1fc6-48f7-b71d-91ac6298247b';
   const voice = await client.voices.get(voiceId);
-
-  if ('embedding' in voice) {
-    console.log({ ...voice, embedding: ['...'] });
-  } else {
-    console.log(voice);
-  }
+  console.log(voice);
 }
 
 /** Clone a voice from an audio clip. */
@@ -594,12 +595,7 @@ async function voicesUpdate(client: Cartesia, args: string[]): Promise<void> {
     process.exit(1);
   }
   const voice = await client.voices.update(voiceId, { name: nameParts.join(' ') });
-
-  if ('embedding' in voice) {
-    console.log({ ...voice, embedding: '[...]' });
-  } else {
-    console.log(voice);
-  }
+  console.log(voice);
 }
 
 /** Delete a voice. */
@@ -683,6 +679,7 @@ async function sttAutoFinalizeWebsocket(client: Cartesia, args: string[]): Promi
   });
   ws.on('error', (err) => console.error('WS error:', err.message));
 
+  let senderError: unknown;
   const sender = (async () => {
     const ttsResponse = await client.tts.generate({
       model_id: 'sonic-latest',
@@ -700,7 +697,12 @@ async function sttAutoFinalizeWebsocket(client: Cartesia, args: string[]): Promi
     );
     // Tells the server to process any buffered audio, then close the socket.
     ws.send({ type: 'close' });
-  })();
+  })().catch((err: unknown) => {
+    // If TTS or sending fails, close the socket so the stream loop below ends
+    // instead of waiting for audio that will never arrive.
+    senderError = err;
+    ws.close();
+  });
 
   // Join transcripts from all turn.end events with a space to get the full transcript.
   let fullTranscript = '';
@@ -735,6 +737,7 @@ async function sttAutoFinalizeWebsocket(client: Cartesia, args: string[]): Promi
   }
 
   await sender;
+  if (senderError) throw senderError;
   console.log(`Full transcript: ${JSON.stringify(fullTranscript)}`);
 }
 
@@ -781,6 +784,7 @@ async function sttManualFinalizeWebsocket(client: Cartesia, args: string[]): Pro
     ws.send('finalize');
   };
 
+  let senderError: unknown;
   const sender = (async () => {
     // Split transcript on fullstops to simulate multiple user utterances
     // In reality, you would run voice activity detection (VAD) on the user audio stream
@@ -791,7 +795,12 @@ async function sttManualFinalizeWebsocket(client: Cartesia, args: string[]): Pro
 
     // Flushes remaining audio, sends a `done` ack, then closes the socket.
     ws.send('close');
-  })();
+  })().catch((err: unknown) => {
+    // If TTS or sending fails, close the socket so the stream loop below ends
+    // instead of waiting for audio that will never arrive.
+    senderError = err;
+    ws.close();
+  });
 
   // Transcript chunks are deltas — concatenate is_final chunks to build the
   // full transcript. Do not add or strip whitespace between them.
@@ -823,6 +832,7 @@ async function sttManualFinalizeWebsocket(client: Cartesia, args: string[]): Pro
   }
 
   await sender;
+  if (senderError) throw senderError;
   console.log(`Full transcript: ${JSON.stringify(fullTranscript)}`);
 }
 
@@ -895,7 +905,7 @@ async function main() {
 
   const name = process.argv[2];
   if (!name) {
-    console.log('Usage: npx ts-node examples/node_examples.ts <functionName>');
+    console.log('Usage: npx ts-node -r tsconfig-paths/register examples/node_examples.ts <functionName>');
     console.log(`Available: ${Object.keys(examples).join(', ')}`);
     process.exit(1);
   }

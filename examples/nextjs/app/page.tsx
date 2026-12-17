@@ -8,6 +8,9 @@ const BYTES_PER_SAMPLE = 4; // f32le
 
 async function getToken(): Promise<string> {
   const res = await fetch('/api/token', { method: 'POST' });
+  if (!res.ok) {
+    throw new Error(`Failed to get an access token: ${res.status} ${await res.text()}`);
+  }
   const { token } = await res.json();
   return token;
 }
@@ -62,6 +65,10 @@ function StreamingCartesiaTTSExample() {
   const [loading, setLoading] = useState(false);
 
   async function speak() {
+    // Create and resume the AudioContext synchronously inside the click handler,
+    // before any `await`, so the browser's autoplay policy lets it play.
+    const audioCtx = new AudioContext({ sampleRate: SAMPLE_RATE });
+    void audioCtx.resume();
     setLoading(true);
     try {
       const client = new Cartesia({ token: await getToken() });
@@ -75,8 +82,8 @@ function StreamingCartesiaTTSExample() {
       // Stream the response and play each chunk as it arrives.
       // We buffer incoming bytes so we only decode complete f32 samples —
       // getReader() can split chunks at arbitrary byte boundaries.
-      const audioCtx = new AudioContext({ sampleRate: SAMPLE_RATE });
       let nextStartTime = audioCtx.currentTime;
+      let lastChunkEnded: Promise<void> | undefined;
       const reader = response.body!.getReader();
       let leftover = new Uint8Array(0);
 
@@ -111,12 +118,19 @@ function StreamingCartesiaTTSExample() {
         const source = audioCtx.createBufferSource();
         source.buffer = buf;
         source.connect(audioCtx.destination);
+        lastChunkEnded = new Promise<void>((resolve) => {
+          source.onended = () => resolve();
+        });
 
         const startTime = Math.max(nextStartTime, audioCtx.currentTime);
         source.start(startTime);
         nextStartTime = startTime + buf.duration;
       }
+
+      // Wait for the last chunk to finish playing before releasing the AudioContext.
+      await lastChunkEnded;
     } finally {
+      await audioCtx.close();
       setLoading(false);
     }
   }

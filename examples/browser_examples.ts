@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 
 /**
- * Browser examples for Cartesia JS SDK v4.x
+ * Browser examples for the Cartesia JS SDK.
  *
  * These examples are designed for browser environments. They use browser APIs
  * like Blob, URL.createObjectURL, Audio, and the Web Audio API.
@@ -84,7 +84,14 @@ async function ttsPlayAudio(client: Cartesia): Promise<void> {
 
   const audio = new Audio(url);
   audio.onended = () => URL.revokeObjectURL(url);
-  await audio.play();
+  audio.onerror = () => URL.revokeObjectURL(url);
+  try {
+    await audio.play();
+  } catch (err) {
+    // play() can reject (e.g. autoplay policy); don't leak the object URL.
+    URL.revokeObjectURL(url);
+    throw err;
+  }
 }
 
 // =============================================================================
@@ -107,9 +114,13 @@ async function ttsDownloadFile(client: Cartesia): Promise<void> {
   const a = document.createElement('a');
   a.href = url;
   a.download = 'speech.wav';
-  a.click();
-
-  URL.revokeObjectURL(url);
+  try {
+    a.click();
+  } finally {
+    // Revoke after the click has been handled; revoking synchronously can
+    // cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
 }
 
 // =============================================================================
@@ -122,7 +133,10 @@ async function ttsWebsocketStreamAudio(client: Cartesia): Promise<void> {
   const audioCtx = new AudioContext({ sampleRate });
 
   const chunks: Float32Array[] = [];
-  const ws = await client.tts.websocket();
+  const ws = await client.tts.websocket().catch(async (err) => {
+    await audioCtx.close();
+    throw err;
+  });
   ws.on('error', (err) => console.error(err.message));
 
   try {
@@ -151,25 +165,33 @@ async function ttsWebsocketStreamAudio(client: Cartesia): Promise<void> {
         console.error(event.title, event.message);
       }
     }
+    ws.close();
+
+    // Combine all chunks into a single AudioBuffer and play
+    const totalSamples = chunks.reduce((sum, c) => sum + c.length, 0);
+    if (totalSamples === 0) return;
+    const audioBuffer = audioCtx.createBuffer(1, totalSamples, sampleRate);
+    const channelData = audioBuffer.getChannelData(0);
+
+    let offset = 0;
+    for (const chunk of chunks) {
+      channelData.set(chunk, offset);
+      offset += chunk.length;
+    }
+
+    const source = audioCtx.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(audioCtx.destination);
+    const ended = new Promise<void>((resolve) => {
+      source.onended = () => resolve();
+    });
+    source.start();
+    await ended;
   } finally {
     ws.close();
+    // Browsers limit how many AudioContexts can be open; release it after playback.
+    await audioCtx.close();
   }
-
-  // Combine all chunks into a single AudioBuffer and play
-  const totalSamples = chunks.reduce((sum, c) => sum + c.length, 0);
-  const audioBuffer = audioCtx.createBuffer(1, totalSamples, sampleRate);
-  const channelData = audioBuffer.getChannelData(0);
-
-  let offset = 0;
-  for (const chunk of chunks) {
-    channelData.set(chunk, offset);
-    offset += chunk.length;
-  }
-
-  const source = audioCtx.createBufferSource();
-  source.buffer = audioBuffer;
-  source.connect(audioCtx.destination);
-  source.start();
 }
 
 // =============================================================================
@@ -181,8 +203,12 @@ async function ttsWebsocketLowLatency(client: Cartesia): Promise<void> {
   const sampleRate = 44100;
   const audioCtx = new AudioContext({ sampleRate });
   let nextStartTime = audioCtx.currentTime;
+  let lastChunkEnded: Promise<void> | undefined;
 
-  const ws = await client.tts.websocket();
+  const ws = await client.tts.websocket().catch(async (err) => {
+    await audioCtx.close();
+    throw err;
+  });
   ws.on('error', (err) => console.error(err.message));
 
   try {
@@ -212,6 +238,9 @@ async function ttsWebsocketLowLatency(client: Cartesia): Promise<void> {
         const source = audioCtx.createBufferSource();
         source.buffer = audioBuffer;
         source.connect(audioCtx.destination);
+        lastChunkEnded = new Promise<void>((resolve) => {
+          source.onended = () => resolve();
+        });
 
         // Schedule this chunk right after the previous one
         const startTime = Math.max(nextStartTime, audioCtx.currentTime);
@@ -221,8 +250,13 @@ async function ttsWebsocketLowLatency(client: Cartesia): Promise<void> {
         console.error(event.title, event.message);
       }
     }
+
+    // Wait for the last scheduled chunk to finish playing.
+    await lastChunkEnded;
   } finally {
     ws.close();
+    // Browsers limit how many AudioContexts can be open; release it after playback.
+    await audioCtx.close();
   }
 }
 
@@ -272,28 +306,36 @@ async function sttTranscribeFile(client: Cartesia, file?: File, language = 'en')
 // STT WebSocket: (Auto Finalize)
 // =============================================================================
 
+/** Sample rate for microphone capture. The STT API accepts 8000-48000 Hz. */
+const STT_SAMPLE_RATE = 16000;
+
+/** AudioWorklet that forwards mono Float32 frames to the main thread. */
+const PCM_CAPTURE_WORKLET = `
+  class PCMCapture extends AudioWorkletProcessor {
+    process(inputs) {
+      const ch = inputs[0]?.[0];
+      if (ch) this.port.postMessage(ch);
+      return true;
+    }
+  }
+  registerProcessor('pcm-capture', PCMCapture);
+`;
+
 /**
  * Realtime STT with turn detection: recommended for voice agents.
  *
  * Captures microphone audio and prints turn events as the user speaks.
- * Wire `stop` up to a button (or any UI control) to end the session
- * cleanly; this example stops itself after 30 seconds.
+ * Returns `stop`, which you can wire up to a button (or any UI control) to end
+ * the session cleanly, and `done`, which resolves once the session has ended.
+ * This example also stops itself after 30 seconds.
  */
-async function sttAutoFinalizeWebsocket(client: Cartesia): Promise<void> {
-  const audioCtx = new AudioContext();
+async function sttAutoFinalizeWebsocket(
+  client: Cartesia,
+): Promise<{ stop: () => void; done: Promise<void> }> {
+  // Ask the browser to capture at a fixed rate; it resamples the microphone.
+  const audioCtx = new AudioContext({ sampleRate: STT_SAMPLE_RATE });
 
-  // AudioWorklet that forwards mono Float32 frames to the main thread.
-  const workletSource = `
-    class PCMCapture extends AudioWorkletProcessor {
-      process(inputs) {
-        const ch = inputs[0]?.[0];
-        if (ch) this.port.postMessage(ch);
-        return true;
-      }
-    }
-    registerProcessor('pcm-capture', PCMCapture);
-  `;
-  const workletURL = URL.createObjectURL(new Blob([workletSource], { type: 'application/javascript' }));
+  const workletURL = URL.createObjectURL(new Blob([PCM_CAPTURE_WORKLET], { type: 'application/javascript' }));
   await audioCtx.audioWorklet.addModule(workletURL);
   URL.revokeObjectURL(workletURL);
 
@@ -301,6 +343,7 @@ async function sttAutoFinalizeWebsocket(client: Cartesia): Promise<void> {
   const source = audioCtx.createMediaStreamSource(mediaStream);
   const capture = new AudioWorkletNode(audioCtx, 'pcm-capture');
 
+  // Declare the rate the AudioContext actually runs at, so it always matches the audio sent.
   const ws = client.stt.autoFinalize.websocket({
     model: 'ink-2',
     encoding: AUDIO_CONTEXT_ENCODING,
@@ -327,48 +370,52 @@ async function sttAutoFinalizeWebsocket(client: Cartesia): Promise<void> {
   };
   const stopTimer = setTimeout(stop, 30_000);
 
-  try {
-    // Join transcripts from all turn.end events with a space to get the full transcript.
-    let fullTranscript = '';
+  const done = (async () => {
+    try {
+      // Join transcripts from all turn.end events with a space to get the full transcript.
+      let fullTranscript = '';
 
-    for await (const event of ws.stream()) {
-      if (event.type === 'message') {
-        const m = event.message;
-        switch (m.type) {
-          case 'connected':
-            console.log(`connected      | request_id=${m.request_id}`);
-            break;
-          case 'turn.start':
-            console.log('turn.start     |');
-            break;
-          case 'turn.update':
-            console.log(`turn.update    | ${m.transcript}`);
-            break;
-          case 'turn.eager_end':
-            console.log(`turn.eager_end | ${m.transcript}`);
-            break;
-          case 'turn.resume':
-            console.log('turn.resume    |');
-            break;
-          case 'turn.end':
-            console.log(`turn.end       | ${m.transcript}`);
-            fullTranscript += `${fullTranscript ? ' ' : ''}${m.transcript}`;
-            break;
+      for await (const event of ws.stream()) {
+        if (event.type === 'message') {
+          const m = event.message;
+          switch (m.type) {
+            case 'connected':
+              console.log(`connected      | request_id=${m.request_id}`);
+              break;
+            case 'turn.start':
+              console.log('turn.start     |');
+              break;
+            case 'turn.update':
+              console.log(`turn.update    | ${m.transcript}`);
+              break;
+            case 'turn.eager_end':
+              console.log(`turn.eager_end | ${m.transcript}`);
+              break;
+            case 'turn.resume':
+              console.log('turn.resume    |');
+              break;
+            case 'turn.end':
+              console.log(`turn.end       | ${m.transcript}`);
+              fullTranscript += `${fullTranscript ? ' ' : ''}${m.transcript}`;
+              break;
+          }
+        } else if (event.type === 'error') {
+          console.error(`error        | ${event.error.message}`);
         }
-      } else if (event.type === 'error') {
-        console.error(`error        | ${event.error.message}`);
       }
-    }
 
-    console.log(`Full transcript: ${JSON.stringify(fullTranscript)}`);
-  } finally {
-    stopped = true;
-    clearTimeout(stopTimer);
-    source.disconnect();
-    capture.disconnect();
-    mediaStream.getTracks().forEach((t) => t.stop());
-    await audioCtx.close();
-  }
+      console.log(`Full transcript: ${JSON.stringify(fullTranscript)}`);
+    } finally {
+      stopped = true;
+      clearTimeout(stopTimer);
+      source.disconnect();
+      capture.disconnect();
+      mediaStream.getTracks().forEach((t) => t.stop());
+      await audioCtx.close();
+    }
+  })();
+
+  return { stop, done };
 }
 
 // =============================================================================
@@ -378,24 +425,18 @@ async function sttAutoFinalizeWebsocket(client: Cartesia): Promise<void> {
 /**
  * Realtime STT (Manual Finalize): recommended for push-to-talk apps.
  *
- * Captures microphone audio, then calls `finalize()` to ask the model for a
- * transcript of everything sent so far. In a real push-to-talk UI you would
- * call `finalize()` on button-up; this example fires it after 5 seconds.
+ * Captures microphone audio while the user "holds the button". `finalize()`
+ * (button-up) stops capturing and asks the model for a transcript of
+ * everything sent so far; `stop()` closes the session. `done` resolves once the
+ * session has ended. This example finalizes after 5 seconds and stops after 10.
  */
-async function sttManualFinalizeWebsocket(client: Cartesia): Promise<void> {
-  const audioCtx = new AudioContext();
+async function sttManualFinalizeWebsocket(
+  client: Cartesia,
+): Promise<{ finalize: () => void; stop: () => void; done: Promise<void> }> {
+  // Ask the browser to capture at a fixed rate; it resamples the microphone.
+  const audioCtx = new AudioContext({ sampleRate: STT_SAMPLE_RATE });
 
-  const workletSource = `
-    class PCMCapture extends AudioWorkletProcessor {
-      process(inputs) {
-        const ch = inputs[0]?.[0];
-        if (ch) this.port.postMessage(ch);
-        return true;
-      }
-    }
-    registerProcessor('pcm-capture', PCMCapture);
-  `;
-  const workletURL = URL.createObjectURL(new Blob([workletSource], { type: 'application/javascript' }));
+  const workletURL = URL.createObjectURL(new Blob([PCM_CAPTURE_WORKLET], { type: 'application/javascript' }));
   await audioCtx.audioWorklet.addModule(workletURL);
   URL.revokeObjectURL(workletURL);
 
@@ -403,6 +444,7 @@ async function sttManualFinalizeWebsocket(client: Cartesia): Promise<void> {
   const source = audioCtx.createMediaStreamSource(mediaStream);
   const capture = new AudioWorkletNode(audioCtx, 'pcm-capture');
 
+  // Declare the rate the AudioContext actually runs at, so it always matches the audio sent.
   const ws = client.stt.manualFinalize.websocket({
     model: 'ink-2',
     encoding: AUDIO_CONTEXT_ENCODING,
@@ -411,67 +453,79 @@ async function sttManualFinalizeWebsocket(client: Cartesia): Promise<void> {
   ws.on('error', (err) => console.error(err.message));
 
   const audioChunks = createFloat32AudioChunker(audioCtx.sampleRate, (chunk) => ws.sendRaw(chunk));
+  let capturing = true;
   let closed = false;
 
   capture.port.onmessage = (e) => {
-    if (closed) return;
+    if (!capturing) return;
     const floats: Float32Array = e.data;
     audioChunks.append(floats);
   };
   source.connect(capture);
 
-  // Push-to-talk: simulate "release button" after 5s, then close after 10s.
-  const finalizeTimer = setTimeout(() => {
+  // Push-to-talk "button up": stop capturing and transcribe what was sent.
+  const finalize = () => {
+    if (!capturing || closed) return;
+    capturing = false;
     audioChunks.flush();
     ws.send('finalize');
-  }, 5_000);
-  const closeTimer = setTimeout(() => {
+  };
+  // Flushes remaining audio, sends a `done` ack, then closes the socket.
+  const stop = () => {
     if (closed) return;
+    capturing = false;
     closed = true;
     audioChunks.flush();
     ws.send('close');
-  }, 10_000);
+  };
+  const finalizeTimer = setTimeout(finalize, 5_000);
+  const closeTimer = setTimeout(stop, 10_000);
 
-  // Transcript chunks are deltas — concatenate is_final chunks to build the
-  // full transcript. Do not add or strip whitespace between them.
-  let fullTranscript = '';
+  const done = (async () => {
+    // Transcript chunks are deltas — concatenate is_final chunks to build the
+    // full transcript. Do not add or strip whitespace between them.
+    let fullTranscript = '';
 
-  try {
-    for await (const event of ws.stream()) {
-      if (event.type === 'message') {
-        const m = event.message;
-        switch (m.type) {
-          case 'transcript': {
-            if (m.is_final) {
-              console.log(`transcript | ${m.text}`);
-              fullTranscript += m.text;
+    try {
+      for await (const event of ws.stream()) {
+        if (event.type === 'message') {
+          const m = event.message;
+          switch (m.type) {
+            case 'transcript': {
+              if (m.is_final) {
+                console.log(`transcript | ${m.text}`);
+                fullTranscript += m.text;
+              }
+              break;
             }
-            break;
+            case 'flush_done': {
+              console.log('flush_done |');
+              break;
+            }
+            case 'done': {
+              console.log('done       |');
+              break;
+            }
           }
-          case 'flush_done': {
-            console.log('flush_done |');
-            break;
-          }
-          case 'done': {
-            console.log('done       |');
-            break;
-          }
+        } else if (event.type === 'error') {
+          console.error(`error    | ${event.error.message}`);
         }
-      } else if (event.type === 'error') {
-        console.error(`error    | ${event.error.message}`);
       }
+    } finally {
+      capturing = false;
+      closed = true;
+      clearTimeout(finalizeTimer);
+      clearTimeout(closeTimer);
+      source.disconnect();
+      capture.disconnect();
+      mediaStream.getTracks().forEach((t) => t.stop());
+      await audioCtx.close();
     }
-  } finally {
-    closed = true;
-    clearTimeout(finalizeTimer);
-    clearTimeout(closeTimer);
-    source.disconnect();
-    capture.disconnect();
-    mediaStream.getTracks().forEach((t) => t.stop());
-    await audioCtx.close();
-  }
 
-  console.log(`Full transcript: ${JSON.stringify(fullTranscript)}`);
+    console.log(`Full transcript: ${JSON.stringify(fullTranscript)}`);
+  })();
+
+  return { finalize, stop, done };
 }
 
 // =============================================================================
