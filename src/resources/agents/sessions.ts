@@ -101,8 +101,9 @@ export interface SessionCreateWebsocketResponse {
 
 export interface SessionCreateWebrtcParams {
   /**
-   * Per-call overrides using the same field structure as agent configuration.
-   * Omitted fields use the agent's published configuration.
+   * Override a managed agent's settings for this call. Only the fields listed here
+   * can be overridden. Omitted fields inherit their values from the selected agent
+   * version.
    */
   config_overrides?: SessionCreateWebrtcParams.ConfigOverrides;
 
@@ -114,8 +115,9 @@ export interface SessionCreateWebrtcParams {
 
 export namespace SessionCreateWebrtcParams {
   /**
-   * Per-call overrides using the same field structure as agent configuration.
-   * Omitted fields use the agent's published configuration.
+   * Override a managed agent's settings for this call. Only the fields listed here
+   * can be overridden. Omitted fields inherit their values from the selected agent
+   * version.
    */
   export interface ConfigOverrides {
     audio?: ConfigOverrides.Audio;
@@ -128,19 +130,43 @@ export namespace SessionCreateWebrtcParams {
     initial_message?: string | null;
 
     /**
+     * Controls how the agent handles interruptions while `initial_message` plays
+     * during this call. `allow` lets the caller interrupt it, `ignore` plays it in
+     * full without replying, and `respond_after` plays it in full, then replies.
+     */
+    initial_message_interruptions?: 'allow' | 'ignore' | 'respond_after';
+
+    /**
      * Instructions that define the agent's behavior for this call.
      */
     instructions?: string;
 
     language?: ConfigOverrides.Language;
+
+    /**
+     * When enabled, starts generating an LLM response eagerly during this call to
+     * reduce perceived latency, before confirming that the user's turn has ended. May
+     * increase LLM costs.
+     */
+    speculative_generation?: boolean;
   }
 
   export namespace ConfigOverrides {
     export interface Audio {
+      input?: Audio.Input;
+
       output?: Audio.Output;
     }
 
     export namespace Audio {
+      export interface Input {
+        /**
+         * Noise suppression applied to incoming audio during this call. Use `off` to
+         * disable it, `auto` for the default level, or `max` for stronger suppression.
+         */
+        noise_suppression?: 'off' | 'auto' | 'max';
+      }
+
       export interface Output {
         /**
          * The primary emotions are `neutral`, `calm`, `angry`, `content`, `sad`, `scared`.
@@ -317,8 +343,9 @@ export namespace SessionCreateWebrtcParams {
 
 export interface SessionCreateWebsocketParams {
   /**
-   * Per-call overrides using the same field structure as agent configuration.
-   * Omitted fields use the agent's published configuration.
+   * Override a managed agent's settings for this call. Only the fields listed here
+   * can be overridden. Omitted fields inherit their values from the selected agent
+   * version.
    */
   config_overrides?: SessionCreateWebsocketParams.ConfigOverrides;
 
@@ -330,8 +357,9 @@ export interface SessionCreateWebsocketParams {
 
 export namespace SessionCreateWebsocketParams {
   /**
-   * Per-call overrides using the same field structure as agent configuration.
-   * Omitted fields use the agent's published configuration.
+   * Override a managed agent's settings for this call. Only the fields listed here
+   * can be overridden. Omitted fields inherit their values from the selected agent
+   * version.
    */
   export interface ConfigOverrides {
     audio?: ConfigOverrides.Audio;
@@ -344,19 +372,43 @@ export namespace SessionCreateWebsocketParams {
     initial_message?: string | null;
 
     /**
+     * Controls how the agent handles interruptions while `initial_message` plays
+     * during this call. `allow` lets the caller interrupt it, `ignore` plays it in
+     * full without replying, and `respond_after` plays it in full, then replies.
+     */
+    initial_message_interruptions?: 'allow' | 'ignore' | 'respond_after';
+
+    /**
      * Instructions that define the agent's behavior for this call.
      */
     instructions?: string;
 
     language?: ConfigOverrides.Language;
+
+    /**
+     * When enabled, starts generating an LLM response eagerly during this call to
+     * reduce perceived latency, before confirming that the user's turn has ended. May
+     * increase LLM costs.
+     */
+    speculative_generation?: boolean;
   }
 
   export namespace ConfigOverrides {
     export interface Audio {
+      input?: Audio.Input;
+
       output?: Audio.Output;
     }
 
     export namespace Audio {
+      export interface Input {
+        /**
+         * Noise suppression applied to incoming audio during this call. Use `off` to
+         * disable it, `auto` for the default level, or `max` for stronger suppression.
+         */
+        noise_suppression?: 'off' | 'auto' | 'max';
+      }
+
       export interface Output {
         /**
          * The primary emotions are `neutral`, `calm`, `angry`, `content`, `sad`, `scared`.

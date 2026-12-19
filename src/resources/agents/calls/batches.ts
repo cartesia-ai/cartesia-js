@@ -150,7 +150,7 @@ export interface BatchCreateParams {
 
 export namespace BatchCreateParams {
   /**
-   * Destination and dynamic variables for one outbound call
+   * Destination and dynamic variables for one call in a batch
    */
   export interface Recipient {
     /**

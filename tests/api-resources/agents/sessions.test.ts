@@ -29,6 +29,7 @@ describe('resource sessions', () => {
         {
           config_overrides: {
             audio: {
+              input: { noise_suppression: 'off' },
               output: {
                 emotion: 'neutral',
                 speed: 0.6,
@@ -36,6 +37,7 @@ describe('resource sessions', () => {
               },
             },
             initial_message: 'initial_message',
+            initial_message_interruptions: 'allow',
             instructions: 'x',
             language: {
               additional: ['string'],
@@ -48,6 +50,7 @@ describe('resource sessions', () => {
               },
               primary: 'en',
             },
+            speculative_generation: true,
           },
           dynamic_variables: { foo: 'string' },
         },
@@ -77,6 +80,7 @@ describe('resource sessions', () => {
         {
           config_overrides: {
             audio: {
+              input: { noise_suppression: 'off' },
               output: {
                 emotion: 'neutral',
                 speed: 0.6,
@@ -84,6 +88,7 @@ describe('resource sessions', () => {
               },
             },
             initial_message: 'initial_message',
+            initial_message_interruptions: 'allow',
             instructions: 'x',
             language: {
               additional: ['string'],
@@ -96,6 +101,7 @@ describe('resource sessions', () => {
               },
               primary: 'en',
             },
+            speculative_generation: true,
           },
           dynamic_variables: { foo: 'string' },
         },
