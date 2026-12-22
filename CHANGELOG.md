@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.5.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.4.0...v6.5.0) (2026-12-22)
+
+
+### Features
+
+* **agents:** send a test event to a webhook ([37a67f8](https://github.com/cartesia-ai/cartesia-js/commit/37a67f864ff9c5e97d8d503edf0484237da83c4a))
+* **voices:** add najdi-arabic and ecuadorian accents ([fcad27f](https://github.com/cartesia-ai/cartesia-js/commit/fcad27fd523e704d57193740d1609dba57057d43))
+
 ## [6.4.0](https://github.com/cartesia-ai/cartesia-js/compare/v6.3.1...v6.4.0) (2026-12-19)
 
 
