@@ -88,6 +88,25 @@ export class ManagedWebhooks extends APIResource {
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
     });
   }
+
+  /**
+   * Sends a signed `webhook_test` event with the body
+   * `{"type":"webhook_test","timestamp":"...","data":{"webhook_id":"..."}}`. Check
+   * `status` to see whether delivery succeeded. Failed test webhooks are not
+   * retried. If Cartesia cannot confirm the result within about 20 seconds, the API
+   * returns 504. The event may still arrive. Check your logs before testing again.
+   * Legacy webhooks cannot be tested. Test events are limited to 10 requests per
+   * minute per account.
+   *
+   * @example
+   * ```ts
+   * const managedWebhookTestResult =
+   *   await client.agents.managedWebhooks.sendTestEvent('x');
+   * ```
+   */
+  sendTestEvent(webhookID: string, options?: RequestOptions): APIPromise<ManagedWebhookTestResult> {
+    return this._client.post(path`/v1/agents/webhooks/${webhookID}/test`, { maxRetries: 0, ...options });
+  }
 }
 
 export interface ManagedWebhook {
@@ -166,6 +185,56 @@ export namespace ManagedWebhook {
      */
     older_version_in_use: boolean;
   }
+}
+
+export interface ManagedWebhookTestResult {
+  /**
+   * The test event's `webhook-id` header.
+   */
+  id: string;
+
+  /**
+   * When the delivery attempt started, or null if no attempt was made.
+   */
+  attempted_at: string | null;
+
+  /**
+   * An RFC 3339 / ISO 8601 date-time string with timezone (e.g.
+   * `2025-04-16T12:34:56.789Z`).
+   */
+  created_at: string;
+
+  /**
+   * Duration of the delivery attempt in milliseconds, or null if no attempt was
+   * made.
+   */
+  duration_ms: number | null;
+
+  /**
+   * Why the delivery attempt failed. Null if delivery succeeded or no attempt was
+   * made.
+   */
+  error: string | null;
+
+  /**
+   * The first 1 KiB of the endpoint's response body, or null when it didn't answer.
+   */
+  response_body: string | null;
+
+  /**
+   * `delivered` if the endpoint returned a 2xx status, `failed` otherwise.
+   */
+  status: 'delivered' | 'failed';
+
+  /**
+   * The HTTP status the endpoint answered with, or null when it didn't answer.
+   */
+  status_code: number | null;
+
+  /**
+   * Unique identifier for the webhook
+   */
+  webhook_id: string;
 }
 
 export interface ManagedWebhookCreateResponse {
@@ -323,6 +392,7 @@ export interface ManagedWebhookListParams {
 export declare namespace ManagedWebhooks {
   export {
     type ManagedWebhook as ManagedWebhook,
+    type ManagedWebhookTestResult as ManagedWebhookTestResult,
     type ManagedWebhookCreateResponse as ManagedWebhookCreateResponse,
     type ManagedWebhookListResponse as ManagedWebhookListResponse,
     type ManagedWebhookCreateParams as ManagedWebhookCreateParams,

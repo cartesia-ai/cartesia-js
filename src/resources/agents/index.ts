@@ -26,6 +26,7 @@ export { KnowledgeBase } from './knowledge-base/index';
 export {
   ManagedWebhooks,
   type ManagedWebhook,
+  type ManagedWebhookTestResult,
   type ManagedWebhookCreateResponse,
   type ManagedWebhookListResponse,
   type ManagedWebhookCreateParams,

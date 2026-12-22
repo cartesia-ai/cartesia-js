@@ -8,6 +8,7 @@ import {
   ManagedWebhookCreateResponse,
   ManagedWebhookListParams,
   ManagedWebhookListResponse,
+  ManagedWebhookTestResult,
   ManagedWebhookUpdateParams,
   ManagedWebhooks,
 } from './managed-webhooks';
@@ -2364,6 +2365,7 @@ export declare namespace Agents {
   export {
     ManagedWebhooks as ManagedWebhooks,
     type ManagedWebhook as ManagedWebhook,
+    type ManagedWebhookTestResult as ManagedWebhookTestResult,
     type ManagedWebhookCreateResponse as ManagedWebhookCreateResponse,
     type ManagedWebhookListResponse as ManagedWebhookListResponse,
     type ManagedWebhookCreateParams as ManagedWebhookCreateParams,

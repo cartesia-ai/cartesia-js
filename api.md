@@ -62,6 +62,7 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhook</a></code>
+- <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhookTestResult</a></code>
 - <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhookCreateResponse</a></code>
 - <code><a href="./src/resources/agents/managed-webhooks.ts">ManagedWebhookListResponse</a></code>
 
@@ -72,6 +73,7 @@ Methods:
 - <code title="patch /v1/agents/webhooks/{webhook_id}">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">update</a>(webhookID, { ...params }) -> ManagedWebhook</code>
 - <code title="get /v1/agents/webhooks">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">list</a>({ ...params }) -> ManagedWebhookListResponse</code>
 - <code title="delete /v1/agents/webhooks/{webhook_id}">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">delete</a>(webhookID) -> void</code>
+- <code title="post /v1/agents/webhooks/{webhook_id}/test">client.agents.managedWebhooks.<a href="./src/resources/agents/managed-webhooks.ts">sendTestEvent</a>(webhookID) -> ManagedWebhookTestResult</code>
 
 ## Versions
 
