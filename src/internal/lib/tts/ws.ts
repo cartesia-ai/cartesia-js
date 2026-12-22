@@ -427,7 +427,10 @@ export class TTSWS extends TTSEmitter {
     try {
       this.socket.send(JSON.stringify(event));
     } catch (err) {
-      this._onError(null, 'could not send data', err);
+      if (this._hasListener('error')) {
+        this._onError(null, 'could not send data', err);
+      }
+      throw err;
     }
   }
 
