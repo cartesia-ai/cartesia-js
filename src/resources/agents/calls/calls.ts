@@ -584,7 +584,10 @@ export interface CallCreateParams {
   from_number_id: string;
 
   /**
-   * Destinations, each with optional dynamic variables and configuration overrides
+   * Destinations, each with optional dynamic variables and configuration overrides.
+   *
+   * If a destination's `config_overrides` are invalid, Cartesia skips that
+   * destination and returns the reason in `calls[].error`.
    */
   outbound_calls: Array<CallCreateParams.OutboundCall>;
 
