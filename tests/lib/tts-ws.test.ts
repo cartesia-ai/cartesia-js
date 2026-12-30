@@ -258,14 +258,13 @@ describe('WebSocket multi-context routing', () => {
 
   test('generate() unregisters context queue to avoid memory leak', async () => {
     const ws = createTestWS();
+    jest.spyOn(ws, 'send').mockResolvedValue(undefined);
 
     const ctx = ws.context({ ...CONTEXT_OPTIONS, contextId: 'gen-leak-test' });
     expect(ws._getContextQueue('gen-leak-test')).toBeDefined();
 
     // Calling generate() should immediately unregister the per-context queue
     // so events don't accumulate in both the queue and generate()'s local buffer.
-    // We just need to start the generator to trigger the unregister — we don't
-    // need to actually consume it (that would require a live connection).
     const gen = ctx.generate({
       model_id: 'sonic-latest',
       voice: 'test-voice',
@@ -273,13 +272,12 @@ describe('WebSocket multi-context routing', () => {
       transcript: 'test',
     });
 
-    // Advance the generator to the first yield point (triggers unregister).
-    // It will hang on send() since there's no connection, so race with a timeout.
-    const step = Promise.race([gen.next(), new Promise<void>((r) => setTimeout(r, 50))]);
-    await step;
-
+    const step = gen.next();
     expect(ws._getContextQueue('gen-leak-test')).toBeUndefined();
 
+    injectEvent(ws, makeDone('gen-leak-test'));
+    await step;
+    await gen.next();
     ws.close();
   });
 
